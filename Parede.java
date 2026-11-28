@@ -1,0 +1,52 @@
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.io.File;
+import javax.swing.ImageIcon;
+
+/**
+ * Representa um bloco de parede intransponivel no mapa da casa.
+ *
+ * @author Grupo
+ * @version 1.0
+ */
+public class Parede extends ElementoMapa {
+    private static Image imagemTijolo;
+
+    /**
+     * Construtor da classe Parede.
+     *
+     * @param posicao Posicao da parede no grid.
+     */
+    public Parede(Posicao posicao) {
+        super(posicao);
+        carregarImagem();
+    }
+
+    /**
+     * Carrega a imagem do tijolo uma unica vez para otimizar memoria.
+     */
+    private void carregarImagem() {
+        if (imagemTijolo == null) {
+            File arquivo1 = new File("Imagens/tijolo.png");
+            File arquivo2 = new File("GUI/Imagens/tijolo.png");
+            if (arquivo1.exists()) {
+                imagemTijolo = new ImageIcon(arquivo1.getPath()).getImage();
+            } else if (arquivo2.exists()) {
+                imagemTijolo = new ImageIcon(arquivo2.getPath()).getImage();
+            }
+        }
+    }
+
+    @Override
+    public void desenhar(Graphics g, int larguraCelula, int alturaCelula) {
+        int x = getPosicao().getColuna() * larguraCelula;
+        int y = getPosicao().getLinha() * alturaCelula;
+        if (imagemTijolo != null) {
+            g.drawImage(imagemTijolo, x, y, larguraCelula, alturaCelula, null);
+        } else {
+            g.setColor(new Color(178, 89, 45));
+            g.fillRect(x, y, larguraCelula, alturaCelula);
+        }
+    }
+}
