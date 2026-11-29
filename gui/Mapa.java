@@ -1,3 +1,5 @@
+package gui;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.util.ArrayList;
@@ -5,6 +7,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.swing.JPanel;
+
+import gui.busca.HeuristicaAEstrela;
+import gui.elementos.ElementoMapa;
+import gui.elementos.Jogador;
+import gui.elementos.Parede;
+import modelo.Posicao;
 
 /**
  * Painel grafico que representa o mapa da casa mal-assombrada.

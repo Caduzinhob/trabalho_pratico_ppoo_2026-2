@@ -1,3 +1,5 @@
+package arquivos;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -6,6 +8,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import gui.elementos.ElementoMapa;
+import gui.elementos.Letra;
+import gui.elementos.Parede;
+import modelo.Ambiente;
+import modelo.Porta;
+import modelo.Posicao;
 
 /**
  * Responsavel pela leitura do arquivo de configuracao do mapa/ambientes
@@ -33,7 +42,7 @@ public class GerenciadorArquivos {
     /**
      * Le o arquivo texto unico que define o mapa (paredes e letreiros) e os ambientes.
      *
-     * @param caminhoArquivo Caminho do arquivo de configuracao (ex: "casa.txt").
+     * @param caminhoArquivo Caminho do arquivo de configuracao (ex: "recursos/casa.txt").
      * @throws IOException Caso ocorra erro na leitura ou formato invalido do arquivo.
      */
     public void carregarMapaEAmbientes(String caminhoArquivo) throws IOException {

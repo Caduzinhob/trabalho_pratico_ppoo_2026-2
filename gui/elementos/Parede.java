@@ -1,8 +1,12 @@
+package gui.elementos;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.io.File;
 import javax.swing.ImageIcon;
+
+import modelo.Posicao;
 
 /**
  * Representa um bloco de parede intransponivel no mapa da casa.
@@ -28,8 +32,8 @@ public class Parede extends ElementoMapa {
      */
     private void carregarImagem() {
         if (imagemTijolo == null) {
-            File arquivo1 = new File("Imagens/tijolo.png");
-            File arquivo2 = new File("GUI/Imagens/tijolo.png");
+            File arquivo1 = new File("recursos/imagens/tijolo.png");
+            File arquivo2 = new File("../recursos/imagens/tijolo.png");
             if (arquivo1.exists()) {
                 imagemTijolo = new ImageIcon(arquivo1.getPath()).getImage();
             } else if (arquivo2.exists()) {

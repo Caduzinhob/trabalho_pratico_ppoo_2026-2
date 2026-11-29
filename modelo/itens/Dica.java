@@ -1,3 +1,7 @@
+package modelo.itens;
+
+import modelo.Jogo;
+
 /**
  * Representa uma dica que informa um ambiente onde o tesouro nao esta localizado.
  *

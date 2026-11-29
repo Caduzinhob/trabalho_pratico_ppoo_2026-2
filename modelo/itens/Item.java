@@ -1,3 +1,7 @@
+package modelo.itens;
+
+import modelo.Jogo;
+
 /**
  * Classe abstrata que representa um item escondido em um ambiente da casa.
  * Aplica polimorfismo para o tratamento de descoberta de itens pelo jogador.

@@ -1,8 +1,12 @@
+package gui.elementos;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.io.File;
 import javax.swing.ImageIcon;
+
+import modelo.Posicao;
 
 /**
  * Representa o cacador de tesouros no mapa grafico.
@@ -24,11 +28,11 @@ public class Jogador extends ElementoMapa {
     }
 
     /**
-     * Carrega a imagem do personagem a partir da pasta Imagens.
+     * Carrega a imagem do personagem a partir da pasta recursos/imagens.
      */
     private void carregarImagem() {
-        File arquivo1 = new File("Imagens/pessoa.png");
-        File arquivo2 = new File("GUI/Imagens/pessoa.png");
+        File arquivo1 = new File("recursos/imagens/pessoa.png");
+        File arquivo2 = new File("../recursos/imagens/pessoa.png");
         if (arquivo1.exists()) {
             imagemJogador = new ImageIcon(arquivo1.getPath()).getImage();
         } else if (arquivo2.exists()) {

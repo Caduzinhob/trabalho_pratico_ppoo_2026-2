@@ -1,3 +1,7 @@
+package modelo.itens;
+
+import modelo.Jogo;
+
 /**
  * Representa o tesouro enterrado sob um dos ambientes da casa.
  * Nao e revelado ao entrar no ambiente; exige o uso da carga explosiva.

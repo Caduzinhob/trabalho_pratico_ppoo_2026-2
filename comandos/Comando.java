@@ -1,3 +1,5 @@
+package comandos;
+
 /**
  * Armazena um comando digitado pelo usuario, dividido em palavra de acao e complemento.
  *
