@@ -2,11 +2,14 @@ package gui;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 import gui.busca.HeuristicaAEstrela;
 import gui.elementos.ElementoMapa;
@@ -22,12 +25,22 @@ import modelo.Posicao;
  * @version 1.0
  */
 public class Mapa extends JPanel {
+    /** Intervalo, em milissegundos, entre cada passo da animacao do jogador. */
+    private static final int INTERVALO_PASSO_MS = 80;
+
     private int numLinhas;
     private int numColunas;
     private List<ElementoMapa> elementos;
     private Set<Posicao> posicoesParedes;
     private Jogador jogador;
     private HeuristicaAEstrela buscador;
+
+    /** Temporizador Swing que avanca o jogador uma celula por vez ao longo do caminho. */
+    private Timer temporizadorAnimacao;
+    /** Caminho calculado pelo A* que esta sendo percorrido na animacao atual. */
+    private List<Posicao> caminhoAnimacao;
+    /** Indice da proxima posicao do caminho a ser ocupada pelo jogador. */
+    private int indiceProximoPasso;
 
     /**
      * Construtor da classe Mapa.
@@ -50,6 +63,14 @@ public class Mapa extends JPanel {
         this.jogador = new Jogador(posicaoInicialJogador);
         this.elementos.add(this.jogador);
         this.buscador = new HeuristicaAEstrela();
+        this.caminhoAnimacao = new ArrayList<Posicao>();
+        this.indiceProximoPasso = 0;
+        this.temporizadorAnimacao = new Timer(INTERVALO_PASSO_MS, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                avancarUmPasso();
+            }
+        });
         setBackground(Color.WHITE);
     }
 
@@ -70,18 +91,57 @@ public class Mapa extends JPanel {
     }
 
     /**
-     * Move o jogador ate o destino calculando a rota pelo algoritmo A*.
+     * Move o jogador ate o destino calculando a rota pelo algoritmo A* e
+     * exibindo a movimentacao passo a passo (uma celula por vez) no mapa.
+     * Se uma animacao anterior ainda estiver em andamento, ela e concluida
+     * imediatamente para que a nova rota parta do ambiente correto.
      *
      * @param destino Posicao central do ambiente de destino.
      */
     public void moverJogadorPara(Posicao destino) {
+        concluirAnimacaoPendente();
+
         List<Posicao> caminho = buscador.encontrarCaminho(this, jogador.getPosicao(), destino);
-        if (!caminho.isEmpty()) {
-            jogador.setPosicao(caminho.get(caminho.size() - 1));
-        } else {
+        if (caminho.isEmpty()) {
+            // Nao ha rota livre de paredes (casa.txt inconsistente): posiciona direto no destino.
             jogador.setPosicao(destino);
+            repaint();
+            return;
         }
+
+        caminhoAnimacao = caminho;
+        // O primeiro elemento do caminho e a propria posicao atual do jogador.
+        indiceProximoPasso = 1;
+        temporizadorAnimacao.start();
+    }
+
+    /**
+     * Avanca o jogador para a proxima posicao do caminho em animacao.
+     * Chamado periodicamente pelo temporizador; encerra-o ao chegar ao destino.
+     */
+    private void avancarUmPasso() {
+        if (indiceProximoPasso >= caminhoAnimacao.size()) {
+            temporizadorAnimacao.stop();
+            return;
+        }
+        jogador.setPosicao(caminhoAnimacao.get(indiceProximoPasso));
+        indiceProximoPasso++;
         repaint();
+        if (indiceProximoPasso >= caminhoAnimacao.size()) {
+            temporizadorAnimacao.stop();
+        }
+    }
+
+    /**
+     * Interrompe a animacao em andamento (se houver) e posiciona o jogador
+     * diretamente no fim do caminho que estava sendo percorrido.
+     */
+    private void concluirAnimacaoPendente() {
+        if (temporizadorAnimacao.isRunning()) {
+            temporizadorAnimacao.stop();
+            jogador.setPosicao(caminhoAnimacao.get(caminhoAnimacao.size() - 1));
+            repaint();
+        }
     }
 
     @Override

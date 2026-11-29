@@ -13,6 +13,7 @@ AMBIENTE;Area de Servico;15;16
 PORTA;Sala de TV;Sala de Jantar
 PORTA;Sala de Jantar;Corredor
 PORTA;Sala de Jantar;Cozinha
+PORTA;Cozinha;Corredor
 PORTA;Cozinha;Area de Servico
 PORTA;Corredor;WC 1
 PORTA;Corredor;WC 2
