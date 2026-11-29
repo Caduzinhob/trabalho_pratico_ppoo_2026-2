@@ -42,58 +42,157 @@ public class GerenciadorArquivos {
 
     /**
      * Le o arquivo texto unico que define o mapa (paredes e letreiros) e os ambientes.
+     * Cada linha e validada; ao encontrar um problema, a leitura e interrompida e uma
+     * {@link ArquivoInvalidoException} indica a linha e o motivo do erro.
      *
      * @param caminhoArquivo Caminho do arquivo de configuracao (ex: "recursos/casa.txt").
-     * @throws IOException Caso ocorra erro na leitura ou formato invalido do arquivo.
+     * @throws IOException Caso o arquivo nao exista ou ocorra erro de leitura.
+     * @throws ArquivoInvalidoException Caso o conteudo do arquivo esteja mal formatado ou inconsistente.
      */
-    public void carregarMapaEAmbientes(String caminhoArquivo) throws IOException {
+    public void carregarMapaEAmbientes(String caminhoArquivo) throws IOException, ArquivoInvalidoException {
         BufferedReader leitor = null;
         try {
             leitor = new BufferedReader(new InputStreamReader(new FileInputStream(caminhoArquivo), "UTF-8"));
-            //leitor = new BufferedReader(new FileReader(caminhoArquivo));
             String linha = leitor.readLine();
+            int numeroLinha = 1;
 
             while (linha != null) {
                 linha = linha.trim();
                 if (!linha.isEmpty() && !linha.startsWith("#")) {
-                    String[] partes = linha.split(";");
-                    String tipo = partes[0].trim();
-
-                    if (tipo.equalsIgnoreCase("DIMENSOES")) {
-                        numLinhas = Integer.parseInt(partes[1].trim());
-                        numColunas = Integer.parseInt(partes[2].trim());
-                    } else if (tipo.equalsIgnoreCase("AMBIENTE")) {
-                        String nome = partes[1].trim();
-                        int l = Integer.parseInt(partes[2].trim());
-                        int c = Integer.parseInt(partes[3].trim());
-                        ambientes.put(nome, new Ambiente(nome, new Posicao(l, c)));
-                    } else if (tipo.equalsIgnoreCase("PORTA")) {
-                        Ambiente origem = ambientes.get(partes[1].trim());
-                        Ambiente destino = ambientes.get(partes[2].trim());
-                        if (origem != null && destino != null) {
-                            Porta porta = new Porta(origem, destino);
-                            origem.adicionarPorta(destino.getNome(), porta);
-                            destino.adicionarPorta(origem.getNome(), porta);
-                            portas.add(porta);
-                        }
-                    } else if (tipo.equalsIgnoreCase("PAREDE")) {
-                        int l = Integer.parseInt(partes[1].trim());
-                        int c = Integer.parseInt(partes[2].trim());
-                        elementosMapa.add(new Parede(new Posicao(l, c)));
-                    } else if (tipo.equalsIgnoreCase("LETRA")) {
-                        int l = Integer.parseInt(partes[1].trim());
-                        int c = Integer.parseInt(partes[2].trim());
-                        char ch = partes[3].trim().charAt(0);
-                        elementosMapa.add(new Letra(new Posicao(l, c), ch));
+                    try {
+                        interpretarLinha(linha.split(";"), numeroLinha, linha);
+                    } catch (NumberFormatException e) {
+                        throw new ArquivoInvalidoException("valor numerico invalido", numeroLinha, linha);
                     }
                 }
                 linha = leitor.readLine();
+                numeroLinha++;
             }
         } finally {
             if (leitor != null) {
                 leitor.close();
             }
         }
+
+        if (numLinhas == 0 || numColunas == 0) {
+            throw new ArquivoInvalidoException("O arquivo nao define as DIMENSOES do mapa.");
+        }
+        if (ambientes.isEmpty()) {
+            throw new ArquivoInvalidoException("O arquivo nao define nenhum AMBIENTE.");
+        }
+    }
+
+    /**
+     * Interpreta uma linha (ja separada por ';') do arquivo de configuracao,
+     * criando o ambiente, porta, parede ou letra correspondente.
+     *
+     * @param partes Campos da linha.
+     * @param numeroLinha Numero da linha no arquivo (para mensagens de erro).
+     * @param linha Texto original da linha (para mensagens de erro).
+     * @throws ArquivoInvalidoException Caso a linha seja invalida.
+     */
+    private void interpretarLinha(String[] partes, int numeroLinha, String linha) throws ArquivoInvalidoException {
+        String tipo = partes[0].trim();
+
+        if (tipo.equalsIgnoreCase("DIMENSOES")) {
+            exigirCampos(partes, 3, numeroLinha, linha);
+            numLinhas = Integer.parseInt(partes[1].trim());
+            numColunas = Integer.parseInt(partes[2].trim());
+            if (numLinhas <= 0 || numColunas <= 0) {
+                throw new ArquivoInvalidoException("as dimensoes devem ser positivas", numeroLinha, linha);
+            }
+        } else if (tipo.equalsIgnoreCase("AMBIENTE")) {
+            exigirCampos(partes, 4, numeroLinha, linha);
+            String nome = partes[1].trim();
+            if (ambientes.containsKey(nome)) {
+                throw new ArquivoInvalidoException("ambiente '" + nome + "' definido mais de uma vez", numeroLinha, linha);
+            }
+            Posicao posicao = lerPosicao(partes[2], partes[3], numeroLinha, linha);
+            ambientes.put(nome, new Ambiente(nome, posicao));
+        } else if (tipo.equalsIgnoreCase("PORTA")) {
+            exigirCampos(partes, 3, numeroLinha, linha);
+            Ambiente origem = buscarAmbiente(partes[1].trim(), numeroLinha, linha);
+            Ambiente destino = buscarAmbiente(partes[2].trim(), numeroLinha, linha);
+            Porta porta = new Porta(origem, destino);
+            origem.adicionarPorta(destino.getNome(), porta);
+            destino.adicionarPorta(origem.getNome(), porta);
+            portas.add(porta);
+        } else if (tipo.equalsIgnoreCase("PAREDE")) {
+            exigirCampos(partes, 3, numeroLinha, linha);
+            elementosMapa.add(new Parede(lerPosicao(partes[1], partes[2], numeroLinha, linha)));
+        } else if (tipo.equalsIgnoreCase("LETRA")) {
+            exigirCampos(partes, 4, numeroLinha, linha);
+            Posicao posicao = lerPosicao(partes[1], partes[2], numeroLinha, linha);
+            String texto = partes[3].trim();
+            if (texto.isEmpty()) {
+                throw new ArquivoInvalidoException("LETRA sem caractere", numeroLinha, linha);
+            }
+            elementosMapa.add(new Letra(posicao, texto.charAt(0)));
+        } else {
+            throw new ArquivoInvalidoException("tipo de linha desconhecido '" + tipo + "'", numeroLinha, linha);
+        }
+    }
+
+    /**
+     * Garante que a linha possui a quantidade minima de campos esperada.
+     *
+     * @param partes Campos da linha.
+     * @param quantidade Quantidade minima de campos (incluindo o tipo).
+     * @param numeroLinha Numero da linha no arquivo.
+     * @param linha Texto original da linha.
+     * @throws ArquivoInvalidoException Caso faltem campos.
+     */
+    private void exigirCampos(String[] partes, int quantidade, int numeroLinha, String linha)
+            throws ArquivoInvalidoException {
+        if (partes.length < quantidade) {
+            throw new ArquivoInvalidoException(
+                "esperados " + quantidade + " campos separados por ';', encontrados " + partes.length,
+                numeroLinha, linha);
+        }
+    }
+
+    /**
+     * Converte os campos de linha e coluna em uma Posicao, validando se ela esta dentro do mapa.
+     *
+     * @param textoLinha Campo com o indice da linha.
+     * @param textoColuna Campo com o indice da coluna.
+     * @param numeroLinha Numero da linha no arquivo.
+     * @param linha Texto original da linha.
+     * @return Posicao lida.
+     * @throws ArquivoInvalidoException Caso as DIMENSOES ainda nao tenham sido definidas
+     *         ou a posicao esteja fora do mapa.
+     */
+    private Posicao lerPosicao(String textoLinha, String textoColuna, int numeroLinha, String linha)
+            throws ArquivoInvalidoException {
+        if (numLinhas == 0 || numColunas == 0) {
+            throw new ArquivoInvalidoException("DIMENSOES deve ser definida antes desta linha", numeroLinha, linha);
+        }
+        int l = Integer.parseInt(textoLinha.trim());
+        int c = Integer.parseInt(textoColuna.trim());
+        if (l < 0 || l >= numLinhas || c < 0 || c >= numColunas) {
+            throw new ArquivoInvalidoException(
+                "posicao (" + l + "," + c + ") fora do mapa " + numLinhas + "x" + numColunas,
+                numeroLinha, linha);
+        }
+        return new Posicao(l, c);
+    }
+
+    /**
+     * Busca um ambiente ja declarado pelo nome.
+     *
+     * @param nome Nome do ambiente.
+     * @param numeroLinha Numero da linha no arquivo.
+     * @param linha Texto original da linha.
+     * @return Ambiente encontrado.
+     * @throws ArquivoInvalidoException Caso o ambiente nao tenha sido declarado antes.
+     */
+    private Ambiente buscarAmbiente(String nome, int numeroLinha, String linha) throws ArquivoInvalidoException {
+        Ambiente ambiente = ambientes.get(nome);
+        if (ambiente == null) {
+            throw new ArquivoInvalidoException(
+                "PORTA referencia o ambiente '" + nome + "', que nao foi declarado antes", numeroLinha, linha);
+        }
+        return ambiente;
     }
 
     /**

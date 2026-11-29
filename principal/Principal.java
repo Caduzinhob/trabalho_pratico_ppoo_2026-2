@@ -3,6 +3,7 @@ package principal;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 
+import arquivos.ArquivoInvalidoException;
 import modelo.Jogo;
 import gui.JanelaSimulacao;
 
@@ -25,10 +26,17 @@ public class Principal {
             JanelaSimulacao janela = new JanelaSimulacao(jogo);
             jogo.setJanela(janela);
             janela.exibir();
+        } catch (ArquivoInvalidoException e) {
+            JOptionPane.showMessageDialog(
+                null,
+                "O arquivo de configuracao da casa esta invalido.\n" + e.getMessage(),
+                "Arquivo invalido",
+                JOptionPane.ERROR_MESSAGE
+            );
         } catch (IOException e) {
             JOptionPane.showMessageDialog(
                 null,
-                "Erro ao inicializar os arquivos do jogo: " + e.getMessage(),
+                "Erro ao ler ou gravar os arquivos do jogo: " + e.getMessage(),
                 "Erro de Entrada/Saida",
                 JOptionPane.ERROR_MESSAGE
             );

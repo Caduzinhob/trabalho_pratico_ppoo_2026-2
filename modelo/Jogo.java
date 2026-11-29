@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import arquivos.ArquivoInvalidoException;
 import arquivos.GerenciadorArquivos;
 import comandos.Analisador;
 import comandos.Comando;
@@ -24,6 +25,15 @@ import modelo.itens.Tesouro;
  * @version 1.0
  */
 public class Jogo {
+    /** Arquivo texto que define o mapa (paredes e letreiros) e os ambientes da casa. */
+    private static final String ARQUIVO_CASA = "recursos/casa.txt";
+    /** Arquivo texto onde o gabarito sorteado de cada partida e gravado. */
+    private static final String ARQUIVO_GABARITO = "gabarito.txt";
+    /** Ambiente onde o jogador sempre comeca a partida. */
+    private static final String AMBIENTE_INICIAL = "Sala de TV";
+    /** Quantidade minima de ambientes para posicionar tesouro, duas dicas e a chave mestra. */
+    private static final int MINIMO_AMBIENTES = 4;
+
     private Analisador analisador;
     private Map<String, Ambiente> ambientes;
     private List<Porta> todasPortas;
@@ -41,33 +51,109 @@ public class Jogo {
      * Construtor da classe Jogo. Inicializa mapa, ambientes, sorteios e gabarito.
      *
      * @throws IOException Caso haja falha na leitura de "recursos/casa.txt" ou gravacao de "gabarito.txt".
+     * @throws ArquivoInvalidoException Caso o conteudo de "recursos/casa.txt" seja invalido.
      */
-    public Jogo() throws IOException {
+    public Jogo() throws IOException, ArquivoInvalidoException {
         this.analisador = new Analisador();
         this.gerador = new Random();
         this.dicasEncontradas = new ArrayList<String>();
-        this.jogoEncerrado = false;
 
-        GerenciadorArquivos gerenciador = new GerenciadorArquivos();
-        gerenciador.carregarMapaEAmbientes("recursos/casa.txt");
-
-        this.ambientes = gerenciador.getAmbientes();
-        this.todasPortas = gerenciador.getPortas();
-        this.ambienteAtual = ambientes.get("Sala de TV");
-
-        if (this.ambienteAtual == null) {
-            throw new IOException("Ambiente inicial 'Sala de TV' nao encontrado no arquivo casa.txt.");
-        }
+        GerenciadorArquivos gerenciador = carregarArquivoCasa();
 
         this.mapa = new Mapa(
             gerenciador.getNumLinhas(),
             gerenciador.getNumColunas(),
             gerenciador.getElementosMapa(),
-            ambienteAtual.getPosicaoMapa()
+            gerenciador.getAmbientes().get(AMBIENTE_INICIAL).getPosicaoMapa()
         );
 
-        inicializarSorteiosEGabarito(gerenciador);
+        prepararNovaPartida(gerenciador);
+    }
+
+    /**
+     * Le e valida o arquivo da casa, retornando o gerenciador com ambientes,
+     * portas e elementos do mapa carregados.
+     *
+     * @return Gerenciador com o conteudo do arquivo carregado.
+     * @throws IOException Caso o arquivo nao possa ser lido.
+     * @throws ArquivoInvalidoException Caso o conteudo do arquivo seja invalido para o jogo.
+     */
+    private GerenciadorArquivos carregarArquivoCasa() throws IOException, ArquivoInvalidoException {
+        GerenciadorArquivos gerenciador = new GerenciadorArquivos();
+        gerenciador.carregarMapaEAmbientes(ARQUIVO_CASA);
+
+        if (gerenciador.getAmbientes().get(AMBIENTE_INICIAL) == null) {
+            throw new ArquivoInvalidoException(
+                "Ambiente inicial '" + AMBIENTE_INICIAL + "' nao encontrado em " + ARQUIVO_CASA + ".");
+        }
+        if (gerenciador.getAmbientes().size() < MINIMO_AMBIENTES) {
+            throw new ArquivoInvalidoException(
+                "O arquivo " + ARQUIVO_CASA + " deve ter pelo menos " + MINIMO_AMBIENTES
+                + " ambientes para posicionar o tesouro, as dicas e a chave mestra.");
+        }
+        return gerenciador;
+    }
+
+    /**
+     * Coloca o jogo no estado inicial de uma partida: ambientes recem-carregados,
+     * jogador na Sala de TV, sem chave e sem dicas, com novos sorteios e novo gabarito.
+     *
+     * @param gerenciador Gerenciador com os ambientes e portas recem-carregados do arquivo.
+     * @throws IOException Caso falhe a gravacao do gabarito.
+     */
+    private void prepararNovaPartida(GerenciadorArquivos gerenciador) throws IOException {
+        this.ambientes = gerenciador.getAmbientes();
+        this.todasPortas = gerenciador.getPortas();
+        this.ambienteAtual = ambientes.get(AMBIENTE_INICIAL);
+        this.chaveMestra = null;
+        this.dicasEncontradas.clear();
+        this.jogoEncerrado = false;
+
         redefinirEstadoTodasPortas();
+        inicializarSorteiosEGabarito(gerenciador);
+    }
+
+    /**
+     * Pedido de reinicio feito pelo jogador (comando 'reiniciar' ou botao Reiniciar).
+     * Se a partida ainda estiver em andamento, pede confirmacao na GUI, pois o
+     * progresso atual sera perdido; se a partida ja terminou, reinicia direto.
+     */
+    public void solicitarReinicio() {
+        if (!jogoEncerrado && !janela.confirmarReinicio()) {
+            janela.exibirMensagem("Reinicio cancelado. A partida continua.");
+            return;
+        }
+        reiniciar();
+    }
+
+    /**
+     * Inicia uma nova partida sem fechar a aplicacao: recarrega os ambientes,
+     * refaz todos os sorteios, grava um novo gabarito e reposiciona o jogador.
+     * Se o arquivo da casa nao puder ser carregado, a partida atual e mantida
+     * e o erro e exibido na GUI.
+     */
+    private void reiniciar() {
+        GerenciadorArquivos gerenciador;
+        try {
+            gerenciador = carregarArquivoCasa();
+        } catch (IOException e) {
+            janela.exibirMensagem("\nNao foi possivel reiniciar: erro ao ler " + ARQUIVO_CASA + " (" + e.getMessage() + ").");
+            return;
+        } catch (ArquivoInvalidoException e) {
+            janela.exibirMensagem("\nNao foi possivel reiniciar: " + ARQUIVO_CASA + " invalido. " + e.getMessage());
+            return;
+        }
+
+        janela.limparMensagens();
+        try {
+            prepararNovaPartida(gerenciador);
+        } catch (IOException e) {
+            // A partida pode ser jogada, mas o gabarito nao foi gravado: o jogador e avisado.
+            janela.exibirMensagem("Atencao: nao foi possivel gravar " + ARQUIVO_GABARITO + " (" + e.getMessage() + ").\n");
+        }
+        mapa.reposicionarJogador(ambienteAtual.getPosicaoMapa());
+        atualizarInterfaceGrafica();
+        janela.exibirMensagem(getMensagemBoasVindas());
     }
 
     /**
@@ -91,7 +177,7 @@ public class Jogo {
         // Candidatos para posicionar itens (evitando a Sala de TV onde o jogador ja nasce)
         List<Ambiente> candidatosPosicao = new ArrayList<Ambiente>();
         for (Ambiente amb : listaAmbientes) {
-            if (!amb.getNome().equalsIgnoreCase("Sala de TV")) {
+            if (!amb.getNome().equalsIgnoreCase(AMBIENTE_INICIAL)) {
                 candidatosPosicao.add(amb);
             }
         }
@@ -100,7 +186,7 @@ public class Jogo {
         // Candidatos falsos X para o texto das dicas ("O tesouro nao esta no(a) X")
         List<Ambiente> ambientesSemTesouro = new ArrayList<Ambiente>();
         for (Ambiente amb : listaAmbientes) {
-            if (amb != ambienteTesouro && !amb.getNome().equalsIgnoreCase("Sala de TV")) {
+            if (amb != ambienteTesouro && !amb.getNome().equalsIgnoreCase(AMBIENTE_INICIAL)) {
                 ambientesSemTesouro.add(amb);
             }
         }
@@ -120,7 +206,7 @@ public class Jogo {
         ambienteChave.adicionarItem(new ChaveMestra(durabilidadeZ));
 
         gerenciador.salvarGabarito(
-            "gabarito.txt",
+            ARQUIVO_GABARITO,
             ambienteTesouro.getNome(),
             infoDicasGabarito,
             ambienteChave.getNome(),
@@ -174,11 +260,6 @@ public class Jogo {
      * @param linhaTexto Comando textual inserido.
      */
     public void processarEntradaUsuario(String linhaTexto) {
-        if (jogoEncerrado) {
-            janela.exibirMensagem("O jogo ja terminou! Feche e abra novamente para jogar outra partida.");
-            return;
-        }
-
         janela.exibirMensagem("> " + linhaTexto);
         Comando comando = analisador.pegarComando(linhaTexto);
 
@@ -188,6 +269,15 @@ public class Jogo {
         }
 
         String acao = comando.getPalavraDeComando();
+        if (acao.equals("reiniciar")) {
+            solicitarReinicio();
+            return;
+        }
+        if (jogoEncerrado) {
+            janela.exibirMensagem("A partida terminou. Digite 'reiniciar' ou clique em Reiniciar para jogar novamente.");
+            return;
+        }
+
         if (acao.equals("ajuda")) {
             imprimirAjuda();
         } else if (acao.equals("ir")) {
@@ -207,6 +297,7 @@ public class Jogo {
     private void imprimirAjuda() {
         String texto = "Voce e um cacador de tesouros em uma casa mal assombrada.\n"
                      + "Use 'ir <nome do ambiente>' para atravessar portas e 'explodir' quando achar o local do tesouro.\n"
+                     + "Use 'reiniciar' a qualquer momento para comecar uma nova partida.\n"
                      + "Comandos validos: " + analisador.getComandosDisponiveis();
         janela.exibirMensagem(texto);
     }
@@ -312,13 +403,14 @@ public class Jogo {
     }
 
     /**
-     * Finaliza a partida e bloqueia novos comandos.
+     * Finaliza a partida. A partir dai apenas o comando 'reiniciar'
+     * (ou o botao Reiniciar da GUI) e aceito.
      *
      * @param mensagemFinal Mensagem de vitoria, derrota ou saida.
      */
     private void encerrarJogo(String mensagemFinal) {
         jogoEncerrado = true;
         janela.exibirMensagem("\n" + mensagemFinal);
-        janela.desabilitarEntrada();
+        janela.exibirMensagem("Digite 'reiniciar' ou clique em Reiniciar para jogar novamente.");
     }
 }

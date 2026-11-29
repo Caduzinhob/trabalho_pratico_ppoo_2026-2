@@ -8,8 +8,10 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -140,8 +142,20 @@ public class JanelaSimulacao {
             }
         });
 
+        JButton botaoReiniciar = new JButton("Reiniciar");
+        botaoReiniciar.setFont(new Font("SansSerif", Font.BOLD, 13));
+        botaoReiniciar.setFocusable(false);
+        botaoReiniciar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                jogo.solicitarReinicio();
+                campoComando.requestFocusInWindow();
+            }
+        });
+
         painelEntrada.add(labelPrompt, BorderLayout.WEST);
         painelEntrada.add(campoComando, BorderLayout.CENTER);
+        painelEntrada.add(botaoReiniciar, BorderLayout.EAST);
 
         painelInferior.add(scrollTexto, BorderLayout.CENTER);
         painelInferior.add(painelEntrada, BorderLayout.SOUTH);
@@ -191,10 +205,26 @@ public class JanelaSimulacao {
     }
 
     /**
-     * Desabilita o campo de entrada textual quando o jogo termina.
+     * Pergunta ao jogador, em uma caixa de dialogo, se ele realmente deseja
+     * reiniciar a partida em andamento.
+     *
+     * @return true se o jogador confirmar o reinicio, false se cancelar ou fechar o dialogo.
      */
-    public void desabilitarEntrada() {
-        campoComando.setEditable(false);
-        campoComando.setEnabled(false);
+    public boolean confirmarReinicio() {
+        int resposta = JOptionPane.showConfirmDialog(
+            janela,
+            "Tem certeza que deseja reiniciar?\nO progresso da partida atual sera perdido.",
+            "Reiniciar partida",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+        return resposta == JOptionPane.YES_OPTION;
+    }
+
+    /**
+     * Apaga todas as mensagens da area de texto (usado ao reiniciar a partida).
+     */
+    public void limparMensagens() {
+        areaSaida.setText("");
     }
 }

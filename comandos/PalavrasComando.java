@@ -8,7 +8,7 @@ package comandos;
  */
 public class PalavrasComando {
     private static final String[] comandosValidos = {
-        "ir", "explodir", "observar", "ajuda", "sair"
+        "ir", "explodir", "observar", "ajuda", "reiniciar", "sair"
     };
 
     /**

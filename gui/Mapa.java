@@ -100,7 +100,27 @@ public class Mapa extends JPanel {
      */
     public void moverJogadorPara(Posicao destino) {
         concluirAnimacaoPendente();
+        iniciarAnimacaoAte(destino);
+    }
 
+    /**
+     * Coloca o jogador diretamente em uma posicao, sem animacao,
+     * interrompendo qualquer movimentacao em andamento (usado ao reiniciar a partida).
+     *
+     * @param posicao Nova posicao do jogador.
+     */
+    public void reposicionarJogador(Posicao posicao) {
+        temporizadorAnimacao.stop();
+        jogador.setPosicao(posicao);
+        repaint();
+    }
+
+    /**
+     * Calcula a rota ate o destino pelo A* e inicia o temporizador que a percorre.
+     *
+     * @param destino Posicao central do ambiente de destino.
+     */
+    private void iniciarAnimacaoAte(Posicao destino) {
         List<Posicao> caminho = buscador.encontrarCaminho(this, jogador.getPosicao(), destino);
         if (caminho.isEmpty()) {
             // Nao ha rota livre de paredes (casa.txt inconsistente): posiciona direto no destino.
