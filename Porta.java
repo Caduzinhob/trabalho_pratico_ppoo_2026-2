@@ -47,11 +47,15 @@ public class Porta {
      *
      * @param origem Ambiente onde o jogador se encontra.
      * @return Ambiente de destino do outro lado da porta.
+     * @throws IllegalArgumentException Caso o ambiente nao esteja conectado a esta porta.
      */
     public Ambiente getDestino(Ambiente origem) {
         if (origem == ambienteA) {
             return ambienteB;
         }
-        return ambienteA;
+        if (origem == ambienteB) {
+            return ambienteA;
+        }
+        throw new IllegalArgumentException("O ambiente informado nao esta conectado a esta porta.");
     }
 }

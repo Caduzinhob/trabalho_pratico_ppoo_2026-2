@@ -1,7 +1,9 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
@@ -35,15 +37,21 @@ public class HeuristicaAEstrela {
     public List<Posicao> encontrarCaminho(Mapa mapa, Posicao origem, Posicao destino) {
         PriorityQueue<No> abertos = new PriorityQueue<No>();
         Set<Posicao> fechados = new HashSet<Posicao>();
+        Map<Posicao, Integer> melhoresCustos = new HashMap<Posicao, Integer>();
 
         No noInicial = new No(origem, null, 0, calcularHeuristica(origem, destino));
         abertos.add(noInicial);
+        melhoresCustos.put(origem, 0);
 
         int[] dLinha = {-1, 1, 0, 0};
         int[] dColuna = {0, 0, -1, 1};
 
         while (!abertos.isEmpty()) {
             No atual = abertos.poll();
+
+            if (fechados.contains(atual.getPosicao())) {
+                continue;
+            }
 
             if (atual.getPosicao().equals(destino)) {
                 return reconstruirCaminho(atual);
@@ -58,8 +66,13 @@ public class HeuristicaAEstrela {
 
                 if (mapa.ehPosicaoValida(vizinha) && !fechados.contains(vizinha)) {
                     int novoG = atual.getCustoG() + 1;
-                    int novoH = calcularHeuristica(vizinha, destino);
-                    abertos.add(new No(vizinha, atual, novoG, novoH));
+                    Integer melhorCusto = melhoresCustos.get(vizinha);
+
+                    if (melhorCusto == null || novoG < melhorCusto) {
+                        melhoresCustos.put(vizinha, novoG);
+                        int novoH = calcularHeuristica(vizinha, destino);
+                        abertos.add(new No(vizinha, atual, novoG, novoH));
+                    }
                 }
             }
         }
