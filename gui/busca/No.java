@@ -1,3 +1,7 @@
+package gui.busca;
+
+import modelo.Posicao;
+
 /**
  * Representa um no de busca utilizado pelo algoritmo A* para movimentacao no mapa.
  *

@@ -1,3 +1,7 @@
+package modelo.itens;
+
+import modelo.Jogo;
+
 /**
  * Representa a chave mestra capaz de abrir portas emperradas sem gastar tentativas.
  *

@@ -1,6 +1,10 @@
+package gui.elementos;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
+
+import modelo.Posicao;
 
 /**
  * Representa um caractere de letreiro que identifica o nome de um ambiente no mapa.

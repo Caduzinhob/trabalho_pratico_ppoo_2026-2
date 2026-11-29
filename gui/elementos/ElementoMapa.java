@@ -1,4 +1,8 @@
+package gui.elementos;
+
 import java.awt.Graphics;
+
+import modelo.Posicao;
 
 /**
  * Superclasse abstrata para qualquer elemento visual desenhado no grid do mapa.

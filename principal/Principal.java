@@ -1,5 +1,10 @@
+package principal;
+
 import java.io.IOException;
 import javax.swing.JOptionPane;
+
+import modelo.Jogo;
+import gui.JanelaSimulacao;
 
 /**
  * Classe responsavel por iniciar a aplicacao grafica do jogo World of Zuul.

@@ -1,3 +1,5 @@
+package comandos;
+
 /**
  * Mantem o vocabulario de comandos validos reconhecidos pelo jogo.
  *

@@ -1,3 +1,5 @@
+package modelo;
+
 /**
  * Representa uma coordenada (linha, coluna) no grid do mapa.
  *

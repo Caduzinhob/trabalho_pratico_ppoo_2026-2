@@ -1,9 +1,20 @@
+package modelo;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+
+import arquivos.GerenciadorArquivos;
+import comandos.Analisador;
+import comandos.Comando;
+import gui.JanelaSimulacao;
+import gui.Mapa;
+import modelo.itens.ChaveMestra;
+import modelo.itens.Dica;
+import modelo.itens.Tesouro;
 
 /**
  * Classe principal de controle da logica do jogo World of Zuul (Casa Mal-Assombrada).
@@ -29,7 +40,7 @@ public class Jogo {
     /**
      * Construtor da classe Jogo. Inicializa mapa, ambientes, sorteios e gabarito.
      *
-     * @throws IOException Caso haja falha na leitura de "casa.txt" ou gravacao de "gabarito.txt".
+     * @throws IOException Caso haja falha na leitura de "recursos/casa.txt" ou gravacao de "gabarito.txt".
      */
     public Jogo() throws IOException {
         this.analisador = new Analisador();
@@ -38,7 +49,7 @@ public class Jogo {
         this.jogoEncerrado = false;
 
         GerenciadorArquivos gerenciador = new GerenciadorArquivos();
-        gerenciador.carregarMapaEAmbientes("casa.txt");
+        gerenciador.carregarMapaEAmbientes("recursos/casa.txt");
 
         this.ambientes = gerenciador.getAmbientes();
         this.todasPortas = gerenciador.getPortas();

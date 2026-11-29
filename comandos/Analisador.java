@@ -1,3 +1,5 @@
+package comandos;
+
 /**
  * Interpreta uma linha de texto inserida na interface grafica e a converte em um Comando.
  *

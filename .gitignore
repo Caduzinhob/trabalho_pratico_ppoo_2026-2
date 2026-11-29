@@ -1,0 +1,4 @@
+# Arquivos gerados na compilacao
+*.class
+bin/
+gabarito.txt

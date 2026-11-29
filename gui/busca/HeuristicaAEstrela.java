@@ -1,3 +1,5 @@
+package gui.busca;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -6,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+
+import gui.Mapa;
+import modelo.Posicao;
 
 /**
  * Implementa a busca de caminho minimo A* (A-Estrela) entre duas posicoes no mapa.
