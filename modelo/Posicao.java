@@ -57,6 +57,13 @@ public class Posicao {
         this.coluna = coluna;
     }
 
+    /**
+     * Compara duas posicoes pelo valor de linha e coluna. Necessario para que
+     * Posicao funcione corretamente como chave em HashSet e HashMap (usados no A*).
+     *
+     * @param obj Objeto a ser comparado.
+     * @return true se obj for uma Posicao com a mesma linha e coluna.
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -69,6 +76,12 @@ public class Posicao {
         return this.linha == outra.linha && this.coluna == outra.coluna;
     }
 
+    /**
+     * Calcula o codigo hash a partir da linha e da coluna, de forma
+     * consistente com {@link #equals(Object)}.
+     *
+     * @return Codigo hash da posicao.
+     */
     @Override
     public int hashCode() {
         return 31 * linha + coluna;

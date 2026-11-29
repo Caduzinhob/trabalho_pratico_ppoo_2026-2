@@ -29,22 +29,49 @@ public class No implements Comparable<No> {
         this.custoH = custoH;
     }
 
+    /**
+     * Retorna a posicao do grid representada por este no.
+     *
+     * @return Posicao do no.
+     */
     public Posicao getPosicao() {
         return posicao;
     }
 
+    /**
+     * Retorna o no predecessor, usado para reconstruir o caminho ao final da busca.
+     *
+     * @return No pai, ou null se este for o no inicial.
+     */
     public No getPai() {
         return pai;
     }
 
+    /**
+     * Retorna o custo acumulado desde a origem ate este no (g).
+     *
+     * @return Custo g.
+     */
     public int getCustoG() {
         return custoG;
     }
 
+    /**
+     * Retorna o custo total estimado do caminho passando por este no (f = g + h).
+     *
+     * @return Custo f.
+     */
     public int getCustoF() {
         return custoG + custoH;
     }
 
+    /**
+     * Compara dois nos pelo custo f, permitindo que a fila de prioridade
+     * do A* retire sempre o no mais promissor primeiro.
+     *
+     * @param outro No a ser comparado.
+     * @return Valor negativo, zero ou positivo se o custo f deste no for menor, igual ou maior.
+     */
     @Override
     public int compareTo(No outro) {
         return Integer.compare(this.getCustoF(), outro.getCustoF());

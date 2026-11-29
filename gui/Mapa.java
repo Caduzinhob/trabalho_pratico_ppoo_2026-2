@@ -66,6 +66,11 @@ public class Mapa extends JPanel {
         this.caminhoAnimacao = new ArrayList<Posicao>();
         this.indiceProximoPasso = 0;
         this.temporizadorAnimacao = new Timer(INTERVALO_PASSO_MS, new ActionListener() {
+            /**
+             * Executado a cada disparo do temporizador: move o jogador uma celula.
+             *
+             * @param e Evento de acao gerado pelo temporizador.
+             */
             @Override
             public void actionPerformed(ActionEvent e) {
                 avancarUmPasso();
@@ -164,6 +169,12 @@ public class Mapa extends JPanel {
         }
     }
 
+    /**
+     * Desenha o mapa: primeiro as linhas do grid e depois, polimorficamente,
+     * cada elemento (paredes, letras e jogador) chamando seu metodo desenhar.
+     *
+     * @param g Contexto grafico Swing fornecido pelo sistema de pintura.
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

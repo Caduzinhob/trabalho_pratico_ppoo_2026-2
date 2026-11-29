@@ -35,6 +35,13 @@ public class Letra extends ElementoMapa {
         return caractere;
     }
 
+    /**
+     * Desenha o caractere do letreiro na sua celula, com fonte proporcional ao tamanho da celula.
+     *
+     * @param g Contexto grafico Swing.
+     * @param larguraCelula Largura em pixels de uma celula do grid.
+     * @param alturaCelula Altura em pixels de uma celula do grid.
+     */
     @Override
     public void desenhar(Graphics g, int larguraCelula, int alturaCelula) {
         int x = getPosicao().getColuna() * larguraCelula;

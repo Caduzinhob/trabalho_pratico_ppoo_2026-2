@@ -12,6 +12,13 @@ public class PalavrasComando {
     };
 
     /**
+     * Construtor da classe PalavrasComando. O vocabulario e fixo,
+     * definido na constante de comandos validos.
+     */
+    public PalavrasComando() {
+    }
+
+    /**
      * Verifica se uma string corresponde a um comando valido.
      *
      * @param umaString Palavra digitada pelo usuario.

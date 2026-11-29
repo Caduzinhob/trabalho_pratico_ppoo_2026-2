@@ -16,6 +16,13 @@ import gui.JanelaSimulacao;
 public class Principal {
 
     /**
+     * Construtor privado: Principal serve apenas como ponto de entrada
+     * (metodo main) e nao deve ser instanciada.
+     */
+    private Principal() {
+    }
+
+    /**
      * Ponto de entrada principal do programa.
      *
      * @param args Argumentos de linha de comando (nao utilizados).

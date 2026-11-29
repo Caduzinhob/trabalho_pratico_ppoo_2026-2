@@ -42,6 +42,14 @@ public class Parede extends ElementoMapa {
         }
     }
 
+    /**
+     * Desenha a parede na sua celula: usa a imagem do tijolo ou,
+     * se ela nao estiver disponivel, um retangulo cor de tijolo.
+     *
+     * @param g Contexto grafico Swing.
+     * @param larguraCelula Largura em pixels de uma celula do grid.
+     * @param alturaCelula Altura em pixels de uma celula do grid.
+     */
     @Override
     public void desenhar(Graphics g, int larguraCelula, int alturaCelula) {
         int x = getPosicao().getColuna() * larguraCelula;

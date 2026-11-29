@@ -40,6 +40,14 @@ public class Jogador extends ElementoMapa {
         }
     }
 
+    /**
+     * Desenha o jogador na sua celula: usa a imagem do personagem ou,
+     * se ela nao estiver disponivel, um circulo azul.
+     *
+     * @param g Contexto grafico Swing.
+     * @param larguraCelula Largura em pixels de uma celula do grid.
+     * @param alturaCelula Altura em pixels de uma celula do grid.
+     */
     @Override
     public void desenhar(Graphics g, int larguraCelula, int alturaCelula) {
         int x = getPosicao().getColuna() * larguraCelula;

@@ -224,22 +224,47 @@ public class GerenciadorArquivos {
         }
     }
 
+    /**
+     * Retorna a quantidade de linhas do mapa definida na linha DIMENSOES do arquivo.
+     *
+     * @return Numero de linhas do grid do mapa.
+     */
     public int getNumLinhas() {
         return numLinhas;
     }
 
+    /**
+     * Retorna a quantidade de colunas do mapa definida na linha DIMENSOES do arquivo.
+     *
+     * @return Numero de colunas do grid do mapa.
+     */
     public int getNumColunas() {
         return numColunas;
     }
 
+    /**
+     * Retorna os elementos fixos do mapa (paredes e letras) lidos do arquivo.
+     *
+     * @return Lista de elementos do mapa.
+     */
     public List<ElementoMapa> getElementosMapa() {
         return elementosMapa;
     }
 
+    /**
+     * Retorna os ambientes lidos do arquivo, indexados pelo nome.
+     *
+     * @return Mapa de nome do ambiente para o objeto Ambiente.
+     */
     public Map<String, Ambiente> getAmbientes() {
         return ambientes;
     }
 
+    /**
+     * Retorna todas as portas lidas do arquivo (cada porta aparece uma unica vez).
+     *
+     * @return Lista de portas da casa.
+     */
     public List<Porta> getPortas() {
         return portas;
     }

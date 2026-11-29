@@ -134,6 +134,12 @@ public class JanelaSimulacao {
         campoComando = new JTextField();
         campoComando.setFont(new Font("SansSerif", Font.PLAIN, 15));
         campoComando.addActionListener(new ActionListener() {
+            /**
+             * Envia ao jogo o comando digitado quando o jogador pressiona Enter
+             * e limpa o campo para o proximo comando.
+             *
+             * @param e Evento de acao gerado pelo campo de texto.
+             */
             @Override
             public void actionPerformed(ActionEvent e) {
                 String comandoDigitado = campoComando.getText();
@@ -146,6 +152,12 @@ public class JanelaSimulacao {
         botaoReiniciar.setFont(new Font("SansSerif", Font.BOLD, 13));
         botaoReiniciar.setFocusable(false);
         botaoReiniciar.addActionListener(new ActionListener() {
+            /**
+             * Solicita ao jogo o reinicio da partida quando o botao e clicado
+             * e devolve o foco ao campo de comando.
+             *
+             * @param e Evento de acao gerado pelo botao.
+             */
             @Override
             public void actionPerformed(ActionEvent e) {
                 jogo.solicitarReinicio();

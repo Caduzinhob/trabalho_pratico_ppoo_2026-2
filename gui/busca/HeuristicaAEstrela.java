@@ -21,6 +21,13 @@ import modelo.Posicao;
 public class HeuristicaAEstrela {
 
     /**
+     * Construtor da classe HeuristicaAEstrela. O buscador nao guarda estado:
+     * cada chamada a encontrarCaminho realiza uma busca independente.
+     */
+    public HeuristicaAEstrela() {
+    }
+
+    /**
      * Calcula a distancia de Manhattan entre duas posicoes.
      *
      * @param a Posicao inicial.
